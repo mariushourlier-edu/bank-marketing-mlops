@@ -27,7 +27,7 @@ def build_preprocessing(scaler: str = "standard") -> ColumnTransformer:
         ("numeriques", SCALERS[scaler](), NUMERIQUES), # () crée l'objet
         ("categorielles", OneHotEncoder(handle_unknown="ignore"), # 0/1, et une
         CATEGORIELLES), # catégorie jamais vue ne plante pas
-        ("taux_mois", TargetEncoder(cv=5), TAUX_MOIS), # appris sans fuite
+        ("taux_mois", TargetEncoder(cv=5, shuffle=True, random_state=42), TAUX_MOIS), # appris sans fuite ; sklearn 1.7 : cv entier (StratifiedKFold en interne)
         ])  
 
 def build_pipeline(model: str = "logreg", scaler: str = "standard",
