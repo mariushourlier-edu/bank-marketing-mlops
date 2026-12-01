@@ -20,11 +20,11 @@ def charger_et_decouper() -> tuple[
    # 1er découpage : tout le fichier → 80 % (temp) + 20 % (test)
    # stratify = la cible du jeu découpé : même part de « oui » dans chaque morceau
    X_temp, X_test, y_temp, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=3, stratify=y
+    X, y, test_size=TEST_SIZE, random_state=SEED, stratify=y
     )
    # 2e découpage : temp (80 %) → train (60 % du fichier) + validation (20 %)
    X_train, X_val, y_train, y_val = train_test_split(
-    X_temp, y_temp, test_size=0.25, random_state=3, stratify=y_temp
+    X_temp, y_temp, test_size=VAL_SIZE, random_state=SEED, stratify=y_temp
     )
    return X_train, X_val, X_test, y_train, y_val, y_test # dans cet ordre
 
