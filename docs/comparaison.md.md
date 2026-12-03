@@ -1,0 +1,60 @@
+
+
+Comparaison des modèles
+
+PR AUC (CV)	   standard	robust	minmax
+logreg	       0.390	0.390	0.390
+hgb	           0.429	0.429	0.429
+rf	           0.417	0.417	0.417
+knn	           0.337	0.317	0.351
+
+Meilleur réglages :
+
+logreg : C = 1
+hgb : learning_rate = 0.05, max_depth = None
+rf : max_depth = None, min_samples_leaf = 5
+knn : k = 100 en standard et minmax, k = 50 en robust
+1. Quel modèle la normalisation ne change-t-elle pas ? Lequel change-t-elle le plus ? Pourquoi (seuils, poids, distances) ?
+
+Le modèle qui change le plus est knn, les 3 autres modèles ne changent pas.
+
+Il est également possible que 2 autres modèles changent en réalité en plus que knn mais que ces modèles soient si peu sensibles à la normalisation qu'ils n'affectent pas le résultat du PR AUC au millième près.
+
+RF et HGB sont peu sensibles à la normalisation car ils reposent sur des arbres de décision. Ces arbres utilisent des seuils pour séparer les observations. Les normalisations conservent généralement l'ordre des valeurs : les seuils changent donc, mais les séparations restent les mêmes.
+
+La régression logistique utilise des coefficients (poids) associés aux variables. Elle peut donc être sensible à la normalisation, même si cela ne se traduit pas par une différence visible dans nos résultats.
+
+C’est normal que knn soit le modèle qui change le plus car ce modèle prend les k plus proches voisins en terme de valeurs des différentes catégories pour assigner une classé (ici “yes” ou “no”) or sans normalisation le compte en banque (parfois avec des valeurs qui dépasse le millier) aurait beaucoup plus de poids que l’âge par exemple.
+
+2. Pourquoi knn est-il le moins bon avec RobustScaler ? Indice : describe() sur pdays.
+
+On remarque qu’une très grande majorité des clients n’ont jamais été contacté et donc pays vaut -1 pour de nombreuses observations :
+
+bash
+uv run python -c "from mlops_projet.data.load import load_bank_data; df = load_bank_data(); print(df['pdays'].value_counts().head())"
+
+text
+pdays
+-1      36954
+182       167
+92        147
+91        126
+183       126
+Name: count, dtype: int64
+
+
+or RobustScaler applique la transformation (X-médiane)/IQR donc dans ce cas IQR =0 et est remplacé automatiquement par 1 par le programme et la médiane = -1 donc on a X qui devient X+1 donc on a pas modifié l’amplitude de pdays.
+
+Or KNN repose sur le calcul des distances entre les observations. pdays peut donc prendre une importance disproportionnée dans ce calcul et perturber la sélection des voisins les plus proches.
+
+Ceci qui explique pourquoi RobustScaler est le moins bon pour knn.
+
+3. En standard, le meilleur k de knn est 100, le bord de la grille. Que faire ?
+
+Si le meilleur hyperparamètre est au bord de la grille cela signifie qu’il est possible que le meilleur hyperparamètre absolue (pas seulement parmi ceux qu’on a testé) se trouve en dehors de la grille. Dans ce cas, le mieux est d’élargir la grille pour vérifier si il n’y a pas une valeur qui donne de meilleurs résultats.
+
+4. Pourquoi chercher sur le train seulement, jamais sur la validation ni le test ?
+
+Une fois qu’on a fixée les hyperparamètres, on va chercher à comparer le modèle sur des données déjà présentes pour décider quel choix d’hyperparamètres est le plus pertinent ensuite on pourra calculer ses performances sur des données qu’il n’aura jamais vu.
+
+Pour ce faire, on utilise le cross-validation, les hyperparamètres sont calculés avec une partie des données présentes mais pas toutes ; elles seront ensuite évaluées sur une petite partie des données qui n’ont pas servi à la phase train : c’est la partie validation. Si on agit ainsi c’est pour éviter que le modèle fasse de l’overfitting qu’il apprenne par cœur au lieu de se concentrer sur la généralisation. Concernant le jeu de test, il n’est pas utilisé pour le calcul des hyperparamètres car son but est de connaître les performances du modèle déjà établi.
