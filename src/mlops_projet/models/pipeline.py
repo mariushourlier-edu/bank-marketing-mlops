@@ -1,22 +1,44 @@
-from sklearn.compose import ColumnTransformer # une préparation par groupe de colonnes
-from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier as rf  # (+ rf, à ajouter)
-
+from sklearn.compose import ColumnTransformer  # une préparation par groupe de colonnes
+from sklearn.ensemble import HistGradientBoostingClassifier  # (+ rf, à ajouter)
+from sklearn.ensemble import RandomForestClassifier as rf
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedKFold # plis pour le TargetEncoder
-from sklearn.pipeline import Pipeline # enchaîne préparation puis modèle
-from sklearn.preprocessing import OneHotEncoder, StandardScaler, TargetEncoder
-# à ajouter : RobustScaler et MinMaxScaler (sklearn.preprocessing)
-from sklearn.preprocessing import RobustScaler, MinMaxScaler
+from sklearn.model_selection import StratifiedKFold  # plis pour le TargetEncoder
+
 # à ajouter : KNeighborsClassifier, dans sklearn.neighbors (knn)
 from sklearn.neighbors import KNeighborsClassifier as knn
+from sklearn.pipeline import Pipeline  # enchaîne préparation puis modèle
+
+# à ajouter : RobustScaler et MinMaxScaler (sklearn.preprocessing)
+from sklearn.preprocessing import (
+    MinMaxScaler,
+    OneHotEncoder,
+    RobustScaler,
+    StandardScaler,
+    TargetEncoder,
+)
+
 # les 19 colonnes de build_features, chacune dans UN groupe ; pour voir leur type :
 # print(build_features(load_bank_data().head()).dtypes)
-NUMERIQUES = ["age","balance","day","campaign","pdays","previous","deja_contacte","solde_negatif","nb_contacts_total"] # les 9 colonnes de nombres (int64), dont 3 de la séance 2
-CATEGORIELLES = ["job","marital","education","default","housing","loan","contact","poutcome","tranche_age"] # les 9 colonnes de texte (object), sauf month
+
+NUMERIQUES = [
+    "age", "balance", "day", "campaign", "pdays", "previous",
+    "deja_contacte", "solde_negatif", "nb_contacts_total", "solde_eleve"
+]  # les 9 colonnes de nombres (int64), dont 3 de la séance 2
+
+CATEGORIELLES = [
+    "job", "marital", "education", "default", "housing",
+    "loan", "contact", "poutcome", "tranche_age",
+]  # les 9 colonnes de texte (object), sauf month
+
 TAUX_MOIS = ["month"] # le mois → son taux de « oui » (taux_mois, séance 2)
 
 MODELES = ["logreg", "hgb", "rf", "knn"] # à compléter : "rf", "knn"
-SCALERS = {"standard": StandardScaler, "robust": RobustScaler, "minmax" : MinMaxScaler} # à compléter : "robust", "minmax"
+
+SCALERS = {
+    "standard": StandardScaler,
+    "robust": RobustScaler,
+    "minmax": MinMaxScaler,
+}  # à compléter : "robust", "minmax"
 
 def build_preprocessing(scaler: str = "standard") -> ColumnTransformer:
     """Préparation des colonnes : apprise sur le train seulement (au fit)."""
@@ -27,7 +49,8 @@ def build_preprocessing(scaler: str = "standard") -> ColumnTransformer:
         ("numeriques", SCALERS[scaler](), NUMERIQUES), # () crée l'objet
         ("categorielles", OneHotEncoder(handle_unknown="ignore"), # 0/1, et une
         CATEGORIELLES), # catégorie jamais vue ne plante pas
-        ("taux_mois", TargetEncoder(cv=plis, shuffle=True, random_state=42), TAUX_MOIS), # appris sans fuite ; sklearn 1.7 : cv entier (StratifiedKFold en interne)
+        ("taux_mois", TargetEncoder(cv=plis, shuffle=True, random_state=42), TAUX_MOIS), 
+        # appris sans fuite ; sklearn 1.7 : cv entier (StratifiedKFold en interne)
         ])  
 
 def build_pipeline(model: str = "logreg", scaler: str = "standard",

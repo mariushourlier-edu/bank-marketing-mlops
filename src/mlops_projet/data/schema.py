@@ -2,7 +2,6 @@
 
 import pandera.pandas as pa
 
-
 OUI_NON = ["yes", "no"]
 
 
@@ -11,20 +10,22 @@ bank_schema = pa.DataFrameSchema(
         "age": pa.Column(int, pa.Check.in_range(18, 100)),
         "job": pa.Column(
             str,
-            pa.Check.isin([
-                "admin.",
-                "blue-collar",
-                "entrepreneur",
-                "housemaid",
-                "management",
-                "retired",
-                "self-employed",
-                "services",
-                "student",
-                "technician",
-                "unemployed",
-                "unknown",
-            ]),
+            pa.Check.isin(
+                [
+                    "admin.",
+                    "blue-collar",
+                    "entrepreneur",
+                    "housemaid",
+                    "management",
+                    "retired",
+                    "self-employed",
+                    "services",
+                    "student",
+                    "technician",
+                    "unemployed",
+                    "unknown",
+                ]
+            ),
         ),
         "marital": pa.Column(
             str,
@@ -45,13 +46,25 @@ bank_schema = pa.DataFrameSchema(
         "day": pa.Column(int, pa.Check.in_range(1, 31)),
         "month": pa.Column(
             str,
-            pa.Check.isin([
-                "jan", "feb", "mar", "apr", "may", "jun",
-                "jul", "aug", "sep", "oct", "nov", "dec",
-            ]),
+            pa.Check.isin(
+                [
+                    "jan",
+                    "feb",
+                    "mar",
+                    "apr",
+                    "may",
+                    "jun",
+                    "jul",
+                    "aug",
+                    "sep",
+                    "oct",
+                    "nov",
+                    "dec",
+                ]
+            ),
         ),
-        #"duration": pa.Column(int, pa.Check.ge(0)),
-        "duration": pa.Column(int, pa.Check.in_range(0,11_000)), # première règle ajoutée
+        # "duration": pa.Column(int, pa.Check.ge(0)),
+        "duration": pa.Column(int, pa.Check.in_range(0, 11_000)),  # première règle ajoutée
         "campaign": pa.Column(int, pa.Check.ge(1)),
         "pdays": pa.Column(int, pa.Check.ge(-1)),
         "previous": pa.Column(int, pa.Check.ge(0)),
