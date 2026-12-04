@@ -58,3 +58,25 @@ Si le meilleur hyperparamètre est au bord de la grille cela signifie qu’il es
 Une fois qu’on a fixée les hyperparamètres, on va chercher à comparer le modèle sur des données déjà présentes pour décider quel choix d’hyperparamètres est le plus pertinent ensuite on pourra calculer ses performances sur des données qu’il n’aura jamais vu.
 
 Pour ce faire, on utilise le cross-validation, les hyperparamètres sont calculés avec une partie des données présentes mais pas toutes ; elles seront ensuite évaluées sur une petite partie des données qui n’ont pas servi à la phase train : c’est la partie validation. Si on agit ainsi c’est pour éviter que le modèle fasse de l’overfitting qu’il apprenne par cœur au lieu de se concentrer sur la généralisation. Concernant le jeu de test, il n’est pas utilisé pour le calcul des hyperparamètres car son but est de connaître les performances du modèle déjà établi.
+
+
+
+--------------
+
+
+Quel modèle choisissons-nous, et pourquoi ?
+Nous choisissons HistGradientBoosting (hgb) car il obtient le coût de validation le plus faible parmi les quatre modèles testés.
+
+Résultats obtenus :
+
+
+Modèle	Coût de validation
+Logistic Regression	31 910 €
+HistGradientBoosting	28 800 €
+Random Forest	29 805 €
+KNN	32 750 €
+HistGradientBoosting est également conforme au résultat de référence fourni dans l'énoncé.
+
+Pourquoi choisir sur cout_val et pas sur cout_test ?
+Le jeu de validation permet d'affiner le modèle et de comparer éventuellement différents modèles qui tous auront été construit à partir du même jeu de données.
+Le but du jeu de test est de tester les performances du modèle si on testait le modèle sur les mêmes données qui l'ont définie alors on aurait un biais.
