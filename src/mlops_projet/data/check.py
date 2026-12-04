@@ -9,6 +9,7 @@ import pandera.pandas as pa
 
 from mlops_projet.data.load import load_bank_data
 
+
 def main():
     chemin = sys.argv[1]
     try:
@@ -19,6 +20,6 @@ def main():
         sys.exit(1)
     print(f"Contrat respecté : {len(df)} lignes, {df.shape[1]} colonnes")
 
-if __name__ == "__main__":
-    main()       
 
+if __name__ == "__main__":
+    main()
