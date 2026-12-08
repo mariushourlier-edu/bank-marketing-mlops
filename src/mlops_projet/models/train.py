@@ -44,7 +44,7 @@ def main() -> None:
         text=True
     ).stdout != ""
 
-    if args.register and is_git_clean(): # un candidat à la prod vient d'un code commité
+    if args.register and subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True).stdout.strip() != "": # un candidat à la prod vient d'un code commité
             raise SystemExit("Refusé : commitez d'abord avant --register.")
 
     mlflow.set_tracking_uri("sqlite:///mlflow.db")
