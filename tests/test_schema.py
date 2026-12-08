@@ -1,10 +1,8 @@
 import pandera.pandas as pa
 import pytest
 
-from mlops_projet.data.load import load_bank_data
+from mlops_projet.data.load import DATA_PATH, load_bank_data
 from mlops_projet.data.schema import validate_bank_data
-
-from mlops_projet.data.load import DATA_PATH
 
 pytestmark = pytest.mark.skipif(not DATA_PATH.exists(), reason="pas de data/ sur GitHub")
 
