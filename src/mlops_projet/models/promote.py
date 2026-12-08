@@ -2,6 +2,7 @@
 
 import mlflow
 from mlflow import MlflowClient
+
 from mlops_projet.models.train import MODEL_NAME
 
 
