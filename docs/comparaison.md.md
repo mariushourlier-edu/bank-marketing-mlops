@@ -80,3 +80,14 @@ HistGradientBoosting est également conforme au résultat de référence fourni 
 Pourquoi choisir sur cout_val et pas sur cout_test ?
 Le jeu de validation permet d'affiner le modèle et de comparer éventuellement différents modèles qui tous auront été construit à partir du même jeu de données.
 Le but du jeu de test est de tester les performances du modèle si on testait le modèle sur les mêmes données qui l'ont définie alors on aurait un biais.
+
+
+--------------
+
+1. Pourquoi l’API de la séance 5 chargera-t-elle @champion, et non version 2 ?
+Elle chargera @champion et non version 2 car le meilleur modèle pourra changer ce ne sera pas forcément toujours le modèle de la version 2.
+
+
+2. Pourquoi le challenger doit-il être un autre type de modèle ?
+Parce que le challenger est le modèle qui pourrait dépassé le meilleur modèle mais qui ne le dépasse pas actuellement.
+Si le challenger était le champion, le challenger perdrait de son intérêt.
