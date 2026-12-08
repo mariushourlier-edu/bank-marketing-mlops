@@ -13,6 +13,10 @@ from mlops_projet.models.evaluate import cout_metier, meilleur_seuil
 from mlops_projet.models.pipeline import MODELES, SCALERS
 from mlops_projet.models.tuning import rechercher
 
+# 1. en haut, sous les imports
+MODEL_NAME = "bank-marketing" # le nom du modèle dans le registre
+
+
 
 SEUILS = np.round(np.arange(0.05, 0.55, 0.05), 2)
 
@@ -25,6 +29,7 @@ TRUSTED_TYPES = [
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--register", action="store_true") # inscrire au registre ?
     parser.add_argument("--model", default="logreg", choices=MODELES)
     parser.add_argument("--scaler", default="standard", choices=list(SCALERS))
     args = parser.parse_args()
@@ -38,6 +43,9 @@ def main() -> None:
         capture_output=True,
         text=True
     ).stdout != ""
+
+    if args.register and dirty: # un candidat à la prod vient d'un code commité
+            raise SystemExit("Refusé : commitez d'abord avant --register.")
 
     mlflow.set_tracking_uri("sqlite:///mlflow.db")
     mlflow.set_experiment("bank-marketing")
@@ -69,18 +77,11 @@ def main() -> None:
             "cout_test": cout_metier(y_test, proba_test, seuil)
         })
 
-        # Enregistrer les métadonnées
-        mlflow.set_tags({
-            "data_md5": md5,
-            "git_dirty": str(dirty)
-        })
+        mlflow.set_tags({"data_md5": md5, "git_dirty": dirty, "candidat": args.register})
 
-        # Enregistrer le modèle entraîné
-        mlflow.sklearn.log_model(
-            pipeline,
-            name="model",
-            skops_trusted_types=TRUSTED_TYPES
-        )
+        mlflow.sklearn.log_model(pipeline, name="model",skops_trusted_types=TRUSTED_TYPES,
+        registered_model_name=MODEL_NAME if args.register else None)
+
 
     print(f"{args.model}-{args.scaler} : seuil={seuil}, cout_val={cout_val:.0f} €")
 
