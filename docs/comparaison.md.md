@@ -91,3 +91,30 @@ Elle chargera @champion et non version 2 car le meilleur modèle pourra changer 
 2. Pourquoi le challenger doit-il être un autre type de modèle ?
 Parce que le challenger est le modèle qui pourrait dépassé le meilleur modèle mais qui ne le dépasse pas actuellement.
 Si le challenger était le champion, le challenger perdrait de son intérêt.
+
+
+--------------
+
+4. Dans docs/comparaison.md, expliquez avec vos mots l’étape ② : que compare-t-on, et quand y a-t-il dérive ?
+L'étape 2 consiste à créer le PSI un outil qui permet de vérifier si de nouvelles données ont globalement la même distribution de valeurs à celle enregistrée dans l'historique,
+le but étant de vérifier si les données sont suffisament proches des anciennes pour que faire des prédictions dessus soit toujours pertinent.
+Dans notre cas, l'historique est choisit comme les 30 000 premières lignes puis des lots sont créées avec des lignes suivantes.
+Il y a dérive lorsqu'une vriable admet un PSI supérieur à 0.2 dans ce cas on estime que les données ont une distribution suffisament différente par rapport à l'historique pour déclenché une alerte.
+Dans notre cas, on a eu une dérive car les dernières lignes du csv contenait des valeurs assez éloignées en moyenne des premières lignes pour la variable "compaign".
+
+5. Même chose pour l’étape ③ : quels modèles compare-t-on, sur quels clients, et quand le nouveau devient-il 
+@champion ?
+On compare le modèle qui utilise uniquement l'historique avec un modèle qui utilise également l'historique mais aussi les 2 premiers lots et la première moitié du lot 3.
+Sur quels clients ? On vérifie les performances sur la seconde partie de lot_3 que les 2 modèles n'ont jamais vu : c'est la variable juge dans le code.
+Le nouveau modèle devient @champion lorsqu'il a un cout plus faible que le précédent.
+
+6. Le modèle réentraîné a-t-il les mêmes hyperparamètres que le champion du TP 3 (voir 
+build_pipeline("hgb")) ? Faut-il refaire la recherche à chaque réentraînement ?
+Oui il a les même hyperparamètres que le champion du TP3 on peut le vérifier en relisant les réponses aux TP3 dans ce même fichier on avait explicitement dit :
+Nous choisissons HistGradientBoosting (hgb) car il obtient le coût de validation le plus faible parmi les quatre modèles testés.
+Or on réutilise à nouveau la méthode HistGradientBoosting :
+
+def entrainer(df: pd.DataFrame) -> Pipeline:  # le pipeline du TP 3, modèle hgb
+    return build_pipeline("hgb").fit(build_features(df), build_target(df))
+
+On ne change pas les hyperparamètres à chaque réentraînement. Par contre on va obtenir de nouveaux paramètres appris car l'entraînement n'est plus effectué sur les mêmes données.
