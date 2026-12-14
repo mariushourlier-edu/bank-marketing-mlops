@@ -1,8 +1,10 @@
 """Compare le dernier lot arrivé à l'historique : y a-t-il une dérive ?"""
 import json
 import os
+
 import numpy as np
 import pandas as pd
+
 from mlops_projet.data.lots import HISTORIQUE, LOTS
 
 COLONNES = ["age", "balance", "campaign"]  # pas month : sa variation est la saison
